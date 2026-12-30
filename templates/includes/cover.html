@@ -1,0 +1,24 @@
+{% load static %}
+<div class="cover-banner mb-4 p-4 d-flex align-items-end"
+     style="background-image: url('{% if user_profile and user_profile.cover_photo %}{{ user_profile.cover_photo.url }}{% else %}{% static 'images/default-cover.PNG' %}{% endif %}');">
+    <div class="cover-banner-inner d-flex align-items-center gap-3 text-white">
+        <img class="avatar-lg"
+             src="{% if user_profile and user_profile.profile_picture %}{{ user_profile.profile_picture.url }}{% else %}{% static 'images/default-profile.PNG' %}{% endif %}"
+             alt="Profile">
+        <div>
+            <h4 class="mb-0 fw-bold">
+                {% if current_vendor %}{{ current_vendor.vendor_name }}{% else %}{{ user.full_name }}{% endif %}
+            </h4>
+            <div class="small opacity-75">
+                {% if current_vendor %}
+                    {% if current_vendor.is_approved %}
+                        <span class="badge bg-success">Approved</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">Pending Approval</span>
+                    {% endif %}
+                {% endif %}
+                {{ user.email }}
+            </div>
+        </div>
+    </div>
+</div>

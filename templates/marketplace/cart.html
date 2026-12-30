@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Your Cart — Khana Sansar{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h3 class="fw-bold mb-4">Your Cart</h3>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div id="empty-cart-box" class="card-body text-center py-5 {% if cart_items %}d-none{% endif %}">
+                    <i class="bi bi-cart-x display-4 text-muted"></i>
+                    <h5 class="mt-3">Your cart is empty</h5>
+                    <a href="{% url 'marketplace' %}" class="btn btn-ks mt-2">Browse Restaurants</a>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for item in cart_items %}
+                    <div id="cart-item-{{ item.id }}" class="list-group-item d-flex align-items-center gap-3 py-3">
+                        <img class="food-thumb" src="{{ item.fooditem.image.url }}" alt="{{ item.fooditem.food_title }}">
+                        <div class="flex-grow-1">
+                            <h6 class="fw-bold mb-1">{{ item.fooditem.food_title }}</h6>
+                            <a href="{% url 'vendor_detail' item.fooditem.vendor.vendor_slug %}" class="badge bg-warning text-dark text-decoration-none">
+                                {{ item.fooditem.vendor.vendor_name }}
+                            </a>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold mb-2">Rs. {{ item.fooditem.price }}</div>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="btn-group btn-group-sm">
+                                    <button type="button" class="btn btn-outline-secondary decrease-cart"
+                                            data-id="{{ item.fooditem.id }}" data-cart-id="{{ item.id }}"
+                                            data-url="{% url 'decrease_cart' item.fooditem.id %}">-</button>
+                                    <span id="qty-{{ item.fooditem.id }}" class="btn btn-light disabled" style="min-width: 36px;">{{ item.quantity }}</span>
+                                    <button type="button" class="btn btn-ks add-to-cart"
+                                            data-id="{{ item.fooditem.id }}"
+                                            data-url="{% url 'add_to_cart' item.fooditem.id %}">+</button>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-danger delete-cart"
+                                        data-cart-id="{{ item.id }}"
+                                        data-url="{% url 'delete_cart' item.id %}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h6 class="fw-bold mb-0">Order Summary</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal</span>
+                        <span>Rs. <span id="subtotal">{{ subtotal }}</span></span>
+                    </div>
+                    {% for tax_type, pct_map in tax_dict.items %}
+                        {% for pct, amt in pct_map.items %}
+                        <div class="d-flex justify-content-between mb-2 text-muted small">
+                            <span>{{ tax_type }} ({{ pct }}%)</span>
+                            <span>Rs. <span id="tax-{{ tax_type }}">{{ amt }}</span></span>
+                        </div>
+                        {% endfor %}
+                    {% endfor %}
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
+                        <span>Total</span>
+                        <span>Rs. <span id="total">{{ grand_total }}</span></span>
+                    </div>
+                    <div class="d-grid">
+                        <a href="{% url 'checkout' %}" class="btn btn-ks fw-semibold">Proceed to Checkout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

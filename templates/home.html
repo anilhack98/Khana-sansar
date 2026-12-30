@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Khana Sansar — Order Food Online{% endblock %}
+{% block content %}
+<section class="hero-section text-white" style="background-image: url('{% static 'images/homebg.jpg' %}');">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content text-center">
+        <h1 class="display-5 fw-bold mb-3">Delicious Food, Delivered Fresh</h1>
+        <p class="lead mb-4 opacity-90">Discover approved local restaurants and order your favorite dishes in minutes.</p>
+        <form action="{% url 'search' %}" method="GET" class="row g-2 justify-content-center mx-auto" style="max-width: 780px;">
+            <div class="col-md-5">
+                <input type="text" name="keyword" class="form-control form-control-lg" placeholder="Restaurant or dish name...">
+            </div>
+            <div class="col-md-4">
+                <input type="text" name="address" id="id_address" class="form-control form-control-lg" placeholder="City or location...">
+            </div>
+            <div class="col-md-3 d-grid">
+                <button type="submit" class="btn btn-ks btn-lg fw-semibold">Search</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Popular Restaurants</h3>
+            <p class="text-muted mb-0">Explore freshly approved kitchens near you</p>
+        </div>
+        <a href="{% url 'marketplace' %}" class="btn btn-outline-ks">View All</a>
+    </div>
+    <div class="row g-4">
+        {% for vendor in vendors %}
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm vendor-card overflow-hidden">
+                <a href="{% url 'vendor_detail' vendor.vendor_slug %}">
+                    <img src="{% if vendor.user_profile.profile_picture %}{{ vendor.user_profile.profile_picture.url }}{% else %}{% static 'images/default-profile.PNG' %}{% endif %}" alt="{{ vendor.vendor_name }}">
+                </a>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <h6 class="fw-bold mb-0">
+                            <a href="{% url 'vendor_detail' vendor.vendor_slug %}" class="text-decoration-none text-dark">
+                                {{ vendor.vendor_name }}
+                            </a>
+                        </h6>
+                        {% if vendor.is_open %}
+                            <span class="badge status-badge-open">Open</span>
+                        {% else %}
+                            <span class="badge status-badge-closed">Closed</span>
+                        {% endif %}
+                    </div>
+                    {% if vendor.user_profile.city %}
+                    <p class="small text-muted mb-0">
+                        <i class="bi bi-geo-alt me-1"></i>{{ vendor.user_profile.city }}{% if vendor.user_profile.state %}, {{ vendor.user_profile.state }}{% endif %}
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card border-0 shadow-sm p-5 text-center text-muted">
+                No approved restaurants yet. Register a restaurant and approve it in Django Admin!
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

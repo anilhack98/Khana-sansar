@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Earnings — Khana Sansar{% endblock %}
+{% block content %}
+<div class="container py-4">
+    {% include 'includes/cover.html' %}
+    <div class="row g-4">
+        <div class="col-lg-3">{% include 'includes/vendor_sidebar.html' %}</div>
+        <div class="col-lg-9">
+            <div class="row g-3 mb-4">
+                <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><div class="small text-muted text-uppercase">Total Earnings</div><h3 class="fw-bold text-success mb-0">Rs. {{ total_earnings|floatformat:2 }}</h3></div></div></div>
+                <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><div class="small text-muted text-uppercase">This Month</div><h3 class="fw-bold text-primary mb-0">Rs. {{ current_month_earnings|floatformat:2 }}</h3></div></div></div>
+                <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><div class="small text-muted text-uppercase">Total Orders</div><h3 class="fw-bold mb-0">{{ orders_count }}</h3></div></div></div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3"><h6 class="fw-bold mb-0">Monthly Breakdown — {{ current_year }}</h6></div>
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle mb-0">
+                        <thead class="table-light"><tr><th>Month</th><th>Earnings</th><th>Orders</th></tr></thead>
+                        <tbody>
+                            {% for m in monthly_earnings %}
+                            <tr>
+                                <td class="fw-semibold">{{ m.month_name }}</td>
+                                <td>Rs. {{ m.amount|floatformat:2 }}</td>
+                                <td>
+                                    {% for num in m.order_numbers %}
+                                        <a href="{% url 'vendor_order_detail' num %}" class="badge bg-primary text-decoration-none me-1">{{ num }}</a>
+                                    {% empty %}
+                                        <span class="text-muted small">No orders</span>
+                                    {% endfor %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

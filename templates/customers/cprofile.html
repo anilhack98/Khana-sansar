@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — Khana Sansar{% endblock %}
+{% block content %}
+<div class="container py-4">
+    {% include 'includes/cover.html' %}
+    <div class="row g-4">
+        <div class="col-lg-3">{% include 'includes/customer_sidebar.html' %}</div>
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3"><h6 class="fw-bold mb-0">Profile Settings</h6></div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-4"><label class="form-label small fw-semibold">First Name</label>{{ user_form.first_name }}</div>
+                            <div class="col-md-4"><label class="form-label small fw-semibold">Last Name</label>{{ user_form.last_name }}</div>
+                            <div class="col-md-4"><label class="form-label small fw-semibold">Phone</label>{{ user_form.phone_number }}</div>
+                            <div class="col-md-6"><label class="form-label small fw-semibold">Profile Picture</label>{{ profile_form.profile_picture }}</div>
+                            <div class="col-md-6"><label class="form-label small fw-semibold">Cover Photo</label>{{ profile_form.cover_photo }}</div>
+                            <div class="col-12"><label class="form-label small fw-semibold">Address</label>{{ profile_form.address }}</div>
+                            <div class="col-md-6"><label class="form-label small fw-semibold">Country</label>{{ profile_form.country }}</div>
+                            <div class="col-md-6"><label class="form-label small fw-semibold">State</label>{{ profile_form.state }}</div>
+                            <div class="col-md-6"><label class="form-label small fw-semibold">City</label>{{ profile_form.city }}</div>
+                            <div class="col-md-6"><label class="form-label small fw-semibold">Postal Code</label>{{ profile_form.pin_code }}</div>
+                            <div class="col-md-6"><label class="form-label small fw-semibold">Latitude</label>{{ profile_form.latitude }}</div>
+                            <div class="col-md-6"><label class="form-label small fw-semibold">Longitude</label>{{ profile_form.longitude }}</div>
+                        </div>
+                        <button type="submit" class="btn btn-ks mt-4 fw-semibold">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

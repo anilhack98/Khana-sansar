@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Vendor Dashboard — Khana Sansar{% endblock %}
+{% block content %}
+<div class="container py-4">
+    {% include 'includes/cover.html' %}
+    <div class="row g-4">
+        <div class="col-lg-3">
+            {% include 'includes/vendor_sidebar.html' %}
+        </div>
+        <div class="col-lg-9">
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="text-muted small text-uppercase">Total Orders</div>
+                            <h3 class="fw-bold mb-0">{{ orders_count }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="text-muted small text-uppercase">Total Revenue</div>
+                            <h3 class="fw-bold mb-0 text-success">Rs. {{ total_revenue|floatformat:2 }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="text-muted small text-uppercase">This Month</div>
+                            <h3 class="fw-bold mb-0 text-primary">Rs. {{ current_month_revenue|floatformat:2 }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0">Recent Orders</h6>
+                    <a href="{% url 'vendor_my_orders' %}" class="small text-decoration-none">View All</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Your Total</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in recent_orders %}
+                            <tr>
+                                <td class="fw-semibold">{{ row.order.order_number }}</td>
+                                <td>{{ row.order.name }}</td>
+                                <td>Rs. {{ row.vendor_total|floatformat:2 }}</td>
+                                <td><span class="badge bg-secondary">{{ row.order.status }}</span></td>
+                                <td class="small text-muted">{{ row.order.created_at|date:"d M Y" }}</td>
+                                <td class="text-end">
+                                    <a href="{% url 'vendor_order_detail' row.order.order_number %}" class="btn btn-sm btn-ks">Details</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="text-center text-muted py-4">No orders received yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

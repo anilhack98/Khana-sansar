@@ -1,0 +1,19 @@
+<div class="card border-0 shadow-sm sidebar-nav">
+    <div class="card-body">
+        <div class="small text-uppercase text-muted fw-bold mb-2">Customer Menu</div>
+        <nav class="nav flex-column">
+            <a class="nav-link {% if request.resolver_match.url_name in 'customerDashboard customer' %}active{% endif %}" href="{% url 'customerDashboard' %}">
+                <i class="bi bi-speedometer2 me-2"></i>Dashboard
+            </a>
+            <a class="nav-link {% if request.resolver_match.url_name in 'customer_my_orders order_detail' %}active{% endif %}" href="{% url 'customer_my_orders' %}">
+                <i class="bi bi-bag-check me-2"></i>My Orders
+            </a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'cprofile' %}active{% endif %}" href="{% url 'cprofile' %}">
+                <i class="bi bi-person-circle me-2"></i>Profile
+            </a>
+            <a class="nav-link text-danger" href="{% url 'logout' %}">
+                <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+            </a>
+        </nav>
+    </div>
+</div>

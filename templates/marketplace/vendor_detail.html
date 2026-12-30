@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ vendor.vendor_name }} — Khana Sansar{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="cover-banner mb-4 p-4 d-flex align-items-end"
+         style="background-image: url('{% if vendor.user_profile.cover_photo %}{{ vendor.user_profile.cover_photo.url }}{% else %}{% static 'images/default-cover.PNG' %}{% endif %}');">
+        <div class="cover-banner-inner w-100 d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 text-white">
+            <div class="d-flex align-items-center gap-3">
+                <img class="avatar-lg"
+                     src="{% if vendor.user_profile.profile_picture %}{{ vendor.user_profile.profile_picture.url }}{% else %}{% static 'images/default-profile.PNG' %}{% endif %}"
+                     alt="{{ vendor.vendor_name }}">
+                <div>
+                    <h3 class="fw-bold mb-1">
+                        {{ vendor.vendor_name }}
+                        {% if vendor.is_open %}
+                            <span class="badge status-badge-open fs-6">Open</span>
+                        {% else %}
+                            <span class="badge status-badge-closed fs-6">Closed</span>
+                        {% endif %}
+                    </h3>
+                    {% if vendor.user_profile.address %}
+                    <p class="small mb-0 opacity-75"><i class="bi bi-geo-alt me-1"></i>{{ vendor.user_profile.address }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if opening_hours %}
+            <div class="dropdown">
+                <button class="btn btn-light btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="bi bi-clock me-1"></i>Today:
+                    {% if current_opening_hours %}
+                        {% for h in current_opening_hours %}
+                            {% if h.is_closed %}Closed{% else %}{{ h.from_hour }} - {{ h.to_hour }}{% endif %}{% if not forloop.last %}, {% endif %}
+                        {% endfor %}
+                    {% else %}Closed{% endif %}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow">
+                    {% for h in opening_hours %}
+                    <li class="dropdown-item d-flex justify-content-between gap-4 small">
+                        <span class="fw-semibold">{{ h }}</span>
+                        <span>{% if h.is_closed %}Closed{% else %}{{ h.from_hour }} - {{ h.to_hour }}{% endif %}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 84px;">
+                <div class="card-body">
+                    <h6 class="fw-bold text-uppercase small text-muted mb-3">Categories</h6>
+                    <nav class="nav flex-column sidebar-nav">
+                        {% for category in categories %}
+                        <a class="nav-link" href="#cat-{{ category.id }}">{{ category.category_name }}</a>
+                        {% empty %}
+                        <span class="text-muted small">No menu categories yet.</span>
+                        {% endfor %}
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            {% for category in categories %}
+            <div id="cat-{{ category.id }}" class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">{{ category.category_name }}</h5>
+                    {% if category.description %}<small class="text-muted">{{ category.description }}</small>{% endif %}
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for food in category.fooditems.all %}
+                    <div class="list-group-item d-flex align-items-center gap-3 py-3">
+                        <img class="food-thumb" src="{{ food.image.url }}" alt="{{ food.food_title }}">
+                        <div class="flex-grow-1">
+                            <h6 class="fw-bold mb-1">{{ food.food_title }}</h6>
+                            <p class="small text-muted mb-0">{{ food.description }}</p>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold mb-2">Rs. {{ food.price }}</div>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" class="btn btn-outline-secondary decrease-cart"
+                                        data-id="{{ food.id }}" data-url="{% url 'decrease_cart' food.id %}">-</button>
+                                <span id="qty-{{ food.id }}" class="btn btn-light disabled" style="min-width: 36px;">
+                                    {% with found=0 %}{% for fid, qty in cart_qty_map.items %}{% if fid == food.id %}{{ qty }}{% endif %}{% endfor %}{% if food.id not in cart_qty_map %}0{% endif %}{% endwith %}
+                                </span>
+                                <button type="button" class="btn btn-ks add-to-cart"
+                                        data-id="{{ food.id }}" data-url="{% url 'add_to_cart' food.id %}">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="list-group-item text-muted small py-3">No available items in this category.</div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="card border-0 shadow-sm p-5 text-center text-muted">
+                This restaurant hasn't published its menu yet.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

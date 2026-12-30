@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Menu Builder — Khana Sansar{% endblock %}
+{% block content %}
+<div class="container py-4">
+    {% include 'includes/cover.html' %}
+    <div class="row g-4">
+        <div class="col-lg-3">{% include 'includes/vendor_sidebar.html' %}</div>
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0">Menu Categories</h6>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'add_category' %}" class="btn btn-sm btn-outline-ks"><i class="bi bi-plus-lg"></i> Add Category</a>
+                        <a href="{% url 'add_food' %}" class="btn btn-sm btn-ks"><i class="bi bi-plus-lg"></i> Add Food</a>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr><th>#</th><th>Category</th><th>Description</th><th class="text-end">Actions</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for cat in categories %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>
+                                    <a href="{% url 'fooditems_by_category' cat.id %}" class="fw-bold text-decoration-none">
+                                        {{ cat.category_name }}
+                                    </a>
+                                </td>
+                                <td class="small text-muted">{{ cat.description|default:"—" }}</td>
+                                <td class="text-end">
+                                    <a href="{% url 'fooditems_by_category' cat.id %}" class="btn btn-sm btn-outline-secondary">Items</a>
+                                    <a href="{% url 'edit_category' cat.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                    <form action="{% url 'delete_category' cat.id %}" method="POST" class="d-inline" onsubmit="return confirm('Delete this category and all its items?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-4">No categories yet. Click "Add Category" to get started.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

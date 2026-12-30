@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Edit Food Item — Khana Sansar{% endblock %}
+{% block content %}
+<div class="container py-4">
+    {% include 'includes/cover.html' %}
+    <div class="row g-4">
+        <div class="col-lg-3">{% include 'includes/vendor_sidebar.html' %}</div>
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3"><h6 class="fw-bold mb-0">Edit Food Item: {{ food.food_title }}</h6></div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6"><label class="form-label fw-semibold">Category</label>{{ form.category }}</div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Food Title</label>{{ form.food_title }}
+                                {% if form.food_title.errors %}<div class="text-danger small">{{ form.food_title.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-12"><label class="form-label fw-semibold">Description</label>{{ form.description }}</div>
+                            <div class="col-md-6"><label class="form-label fw-semibold">Price (Rs.)</label>{{ form.price }}</div>
+                            <div class="col-md-6"><label class="form-label fw-semibold">Image</label>{{ form.image }}</div>
+                            <div class="col-12 form-check ms-2">{{ form.is_available }}<label class="form-check-label">Available for ordering</label></div>
+                        </div>
+                        <button type="submit" class="btn btn-ks mt-3 fw-semibold">Update Food Item</button>
+                        <a href="{% url 'fooditems_by_category' food.category.id %}" class="btn btn-light mt-3 ms-2">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

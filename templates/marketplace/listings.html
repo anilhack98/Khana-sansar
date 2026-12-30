@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Marketplace — Khana Sansar{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row align-items-end g-3 mb-4">
+        <div class="col-md-5">
+            <h3 class="fw-bold mb-1">Restaurants</h3>
+            <p class="text-muted mb-0">{{ vendor_count }} restaurant{{ vendor_count|pluralize }} found</p>
+        </div>
+        <div class="col-md-7">
+            <form action="{% url 'search' %}" method="GET" class="row g-2">
+                <div class="col-sm-5">
+                    <input type="text" name="keyword" value="{{ keyword|default:'' }}" class="form-control" placeholder="Dish or restaurant...">
+                </div>
+                <div class="col-sm-4">
+                    <input type="text" name="address" value="{{ address|default:'' }}" class="form-control" placeholder="City / address...">
+                </div>
+                <div class="col-sm-3 d-grid">
+                    <button type="submit" class="btn btn-ks">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for vendor in vendors %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm vendor-card overflow-hidden">
+                <a href="{% url 'vendor_detail' vendor.vendor_slug %}">
+                    <img src="{% if vendor.user_profile.profile_picture %}{{ vendor.user_profile.profile_picture.url }}{% else %}{% static 'images/default-profile.PNG' %}{% endif %}" alt="{{ vendor.vendor_name }}">
+                </a>
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <h5 class="fw-bold mb-0">
+                            <a href="{% url 'vendor_detail' vendor.vendor_slug %}" class="text-decoration-none text-dark">
+                                {{ vendor.vendor_name }}
+                            </a>
+                        </h5>
+                        {% if vendor.is_open %}
+                            <span class="badge status-badge-open">Open</span>
+                        {% else %}
+                            <span class="badge status-badge-closed">Closed</span>
+                        {% endif %}
+                    </div>
+                    {% if vendor.user_profile.address %}
+                    <p class="text-muted small mb-3">
+                        <i class="bi bi-geo-alt me-1"></i>{{ vendor.user_profile.address }}
+                    </p>
+                    {% endif %}
+                    <a href="{% url 'vendor_detail' vendor.vendor_slug %}" class="btn btn-outline-ks btn-sm mt-auto">View Menu</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card border-0 shadow-sm p-5 text-center text-muted">
+                No matching restaurants found.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

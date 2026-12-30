@@ -1,0 +1,13 @@
+{% autoescape off %}
+<p>Hi {{ order.first_name }},</p>
+<p>Thank you for ordering from <strong>Khana Sansar</strong>!</p>
+<p><strong>Order Number:</strong> {{ order.order_number }}<br>
+<strong>Payment Method:</strong> {{ order.payment_method }}<br>
+<strong>Total:</strong> Rs. {{ order.total }}</p>
+<p>Items ordered:</p>
+<ul>
+{% for item in ordered_food %}
+    <li>{{ item.fooditem.food_title }} ({{ item.fooditem.vendor.vendor_name }}) x {{ item.quantity }} — Rs. {{ item.amount }}</li>
+{% endfor %}
+</ul>
+{% endautoescape %}

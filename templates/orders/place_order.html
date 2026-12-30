@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Confirm Payment — Khana Sansar{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h3 class="fw-bold mb-4">Review &amp; Pay</h3>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3"><h6 class="fw-bold mb-0">Delivery Details</h6></div>
+                <div class="card-body">
+                    <p class="fw-bold mb-1">{{ order.name }}</p>
+                    <p class="mb-1">{{ order.address }}</p>
+                    <p class="mb-1">{{ order.city }} - {{ order.pin_code }}, {{ order.state }} {{ order.country }}</p>
+                    <p class="mb-1"><strong>Phone:</strong> {{ order.phone }}</p>
+                    <p class="mb-1"><strong>Email:</strong> {{ order.email }}</p>
+                    <p class="mb-3"><strong>Payment Method:</strong> {{ order.payment_method }}</p>
+                    <a href="{% url 'checkout' %}" class="btn btn-outline-secondary btn-sm">Edit Details</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3"><h6 class="fw-bold mb-0">Order #{{ order.order_number }}</h6></div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush mb-3">
+                        {% for item in cart_items %}
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <span>{{ item.fooditem.food_title }} <small class="text-muted">x {{ item.quantity }}</small></span>
+                            <span class="fw-semibold">Rs. {{ item.line_total|floatformat:2 }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+
+                    <div class="d-flex justify-content-between mb-1"><span>Subtotal</span><span>Rs. {{ subtotal }}</span></div>
+                    {% for tax_type, pct_map in tax_dict.items %}
+                        {% for pct, amt in pct_map.items %}
+                        <div class="d-flex justify-content-between mb-1 small text-muted">
+                            <span>{{ tax_type }} ({{ pct }}%)</span><span>Rs. {{ amt }}</span>
+                        </div>
+                        {% endfor %}
+                    {% endfor %}
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold fs-5 mb-4">
+                        <span>Total</span><span>Rs. {{ grand_total }}</span>
+                    </div>
+
+                    {% if order.payment_method == 'COD' %}
+                        <form action="{% url 'confirm_cod' order.order_number %}" method="POST" class="d-grid">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success btn-lg fw-semibold">
+                                <i class="bi bi-check-circle me-1"></i>Confirm Cash on Delivery Order
+                            </button>
+                        </form>
+                    {% elif PAYPAL_CLIENT_ID %}
+                        <div id="paypal-button-container"></div>
+                    {% else %}
+                        <div class="alert alert-warning small">
+                            PayPal client ID is not configured in <code>.env</code> yet. Switch to Cash on Delivery or add <code>PAYPAL_CLIENT_ID</code>.
+                        </div>
+                        <form action="{% url 'confirm_cod' order.order_number %}" method="POST" class="d-grid">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-success">Place as Cash on Delivery Instead</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if order.payment_method == 'PayPal' and PAYPAL_CLIENT_ID %}
+<script>
+    paypal.Buttons({
+        createOrder: (data, actions) => actions.order.create({
+            purchase_units: [{ amount: { currency_code: "{{ PAYPAL_CURRENCY }}", value: "{{ grand_total }}" } }]
+        }),
+        onApprove: (data, actions) => actions.order.capture().then(async (orderData) => {
+            const capture = orderData.purchase_units[0].payments.captures[0];
+            const formData = new FormData();
+            formData.append('order_number', '{{ order.order_number }}');
+            formData.append('transaction_id', capture.id);
+            formData.append('status', orderData.status);
+
+            const { ok, data: res } = await postAction("{% url 'payments' %}", formData);
+            if (ok && res.redirect_url) {
+                window.location.href = res.redirect_url;
+            } else {
+                showNotice(res.message || 'Payment verification failed.', 'danger');
+            }
+        })
+    }).render('#paypal-button-container');
+</script>
+{% endif %}
+{% endblock %}

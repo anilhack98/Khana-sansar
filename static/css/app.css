@@ -1,0 +1,139 @@
+:root {
+    --ks-primary: #d94126;
+    --ks-primary-dark: #b6321b;
+    --ks-bg: #f8f9fa;
+    --ks-surface: #ffffff;
+    --ks-text: #212529;
+}
+
+body {
+    background-color: var(--ks-bg);
+    color: var(--ks-text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+.navbar-brand img {
+    height: 44px;
+    width: auto;
+}
+
+.btn-ks {
+    background-color: var(--ks-primary);
+    border-color: var(--ks-primary);
+    color: #fff;
+}
+
+.btn-ks:hover {
+    background-color: var(--ks-primary-dark);
+    border-color: var(--ks-primary-dark);
+    color: #fff;
+}
+
+.btn-outline-ks {
+    border-color: var(--ks-primary);
+    color: var(--ks-primary);
+}
+
+.btn-outline-ks:hover {
+    background-color: var(--ks-primary);
+    color: #fff;
+}
+
+.hero-section {
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    padding: 6rem 0;
+}
+
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.58);
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.vendor-card img {
+    height: 180px;
+    width: 100%;
+    object-fit: cover;
+}
+
+.cover-banner {
+    height: 180px;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+
+.cover-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.cover-banner-inner {
+    position: relative;
+    z-index: 1;
+}
+
+.avatar-lg {
+    width: 84px;
+    height: 84px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #fff;
+}
+
+.food-thumb {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 0.5rem;
+}
+
+.sidebar-nav .nav-link {
+    color: #495057;
+    border-radius: 0.5rem;
+    margin-bottom: 0.25rem;
+    font-weight: 500;
+}
+
+.sidebar-nav .nav-link.active,
+.sidebar-nav .nav-link:hover {
+    background-color: rgba(217, 65, 38, 0.1);
+    color: var(--ks-primary);
+}
+
+.status-badge-open {
+    background-color: #198754;
+}
+
+.status-badge-closed {
+    background-color: #6c757d;
+}
+
+.footer-bar {
+    background-color: #1f2937;
+    color: #d1d5db;
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+}

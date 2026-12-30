@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Checkout — Khana Sansar{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h3 class="fw-bold mb-4">Checkout</h3>
+    <form action="{% url 'place_order' %}" method="POST">
+        {% csrf_token %}
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3"><h6 class="fw-bold mb-0">Billing &amp; Delivery Address</h6></div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6"><label class="form-label small fw-semibold">First Name</label>{{ form.first_name }}</div>
+                            <div class="col-md-6"><label class="form-label small fw-semibold">Last Name</label>{{ form.last_name }}</div>
+                            <div class="col-md-6"><label class="form-label small fw-semibold">Phone</label>{{ form.phone }}</div>
+                            <div class="col-md-6"><label class="form-label small fw-semibold">Email</label>{{ form.email }}</div>
+                            <div class="col-12"><label class="form-label small fw-semibold">Address</label>{{ form.address }}</div>
+                            <div class="col-md-6"><label class="form-label small fw-semibold">Country</label>{{ form.country }}</div>
+                            <div class="col-md-6"><label class="form-label small fw-semibold">State / Province</label>{{ form.state }}</div>
+                            <div class="col-md-6"><label class="form-label small fw-semibold">City</label>{{ form.city }}</div>
+                            <div class="col-md-6"><label class="form-label small fw-semibold">Postal Code</label>{{ form.pin_code }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3"><h6 class="fw-bold mb-0">Your Order</h6></div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush mb-3">
+                            {% for item in cart_items %}
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-semibold">{{ item.fooditem.food_title }}</div>
+                                    <small class="text-muted">{{ item.fooditem.vendor.vendor_name }} &middot; Qty {{ item.quantity }}</small>
+                                </div>
+                                <span class="fw-semibold">Rs. {{ item.line_total|floatformat:2 }}</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+
+                        <div class="d-flex justify-content-between mb-1"><span>Subtotal</span><span>Rs. {{ subtotal }}</span></div>
+                        {% for tax_type, pct_map in tax_dict.items %}
+                            {% for pct, amt in pct_map.items %}
+                            <div class="d-flex justify-content-between mb-1 small text-muted">
+                                <span>{{ tax_type }} ({{ pct }}%)</span><span>Rs. {{ amt }}</span>
+                            </div>
+                            {% endfor %}
+                        {% endfor %}
+                        <hr>
+                        <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
+                            <span>Total</span><span>Rs. {{ grand_total }}</span>
+                        </div>
+
+                        <h6 class="fw-bold small text-uppercase text-muted mb-2">Payment Method</h6>
+                        <div class="d-grid gap-2 mb-3">
+                            <label class="border rounded p-2 d-flex align-items-center gap-2 cursor-pointer">
+                                <input class="form-check-input mt-0" type="radio" name="payment_method" value="COD" checked>
+                                <span class="fw-semibold"><i class="bi bi-cash-stack text-success me-1"></i>Cash on Delivery (COD)</span>
+                            </label>
+                            <label class="border rounded p-2 d-flex align-items-center gap-2 cursor-pointer">
+                                <input class="form-check-input mt-0" type="radio" name="payment_method" value="PayPal">
+                                <img src="{% static 'images/PayPal.png' %}" alt="PayPal" height="22">
+                            </label>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-ks fw-semibold">Place Order</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

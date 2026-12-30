@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Statement — Khana Sansar{% endblock %}
+{% block content %}
+<div class="container py-4">
+    {% include 'includes/cover.html' %}
+    <div class="row g-4">
+        <div class="col-lg-3 no-print">{% include 'includes/vendor_sidebar.html' %}</div>
+        <div class="col-lg-9">
+            <div class="row g-3 mb-4">
+                <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><div class="small text-muted text-uppercase">Total Earnings</div><h4 class="fw-bold text-success mb-0">Rs. {{ total_earnings|floatformat:2 }}</h4></div></div></div>
+                <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><div class="small text-muted text-uppercase">Pending Orders</div><h4 class="fw-bold text-warning mb-0">Rs. {{ pending_payments|floatformat:2 }}</h4></div></div></div>
+                <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><div class="small text-muted text-uppercase">Completed Count</div><h4 class="fw-bold mb-0">{{ completed_orders_count }}</h4></div></div></div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4 no-print">
+                <div class="card-body">
+                    <form method="GET" class="row g-2 align-items-end">
+                        <div class="col-md-4"><label class="form-label small fw-semibold">From Date</label><input type="date" name="start_date" value="{{ request.GET.start_date }}" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label small fw-semibold">To Date</label><input type="date" name="end_date" value="{{ request.GET.end_date }}" class="form-control"></div>
+                        <div class="col-md-4 d-flex gap-2">
+                            <button type="submit" class="btn btn-ks">Filter</button>
+                            <a href="{% url 'vendor_statement' %}" class="btn btn-light">Clear</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0">Transaction Statement</h6>
+                    <div class="d-flex gap-2 no-print">
+                        <form method="GET" action="{% url 'vendor_statement' %}">
+                            <input type="hidden" name="export" value="csv">
+                            {% if request.GET.start_date %}<input type="hidden" name="start_date" value="{{ request.GET.start_date }}">{% endif %}
+                            {% if request.GET.end_date %}<input type="hidden" name="end_date" value="{{ request.GET.end_date }}">{% endif %}
+                            <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-download me-1"></i>CSV</button>
+                        </form>
+                        <button type="button" onclick="window.print()" class="btn btn-sm btn-secondary"><i class="bi bi-printer me-1"></i>Print</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle mb-0">
+                        <thead class="table-light"><tr><th>Order #</th><th>Date</th><th>Customer</th><th>Amount</th><th>Status</th><th>Payment</th></tr></thead>
+                        <tbody>
+                            {% for row in rows %}
+                            <tr>
+                                <td class="fw-semibold">{{ row.order.order_number }}</td>
+                                <td class="small">{{ row.order.created_at|date:"d M Y" }}</td>
+                                <td>{{ row.order.name }}</td>
+                                <td>Rs. {{ row.vendor_total|floatformat:2 }}</td>
+                                <td><span class="badge bg-secondary">{{ row.order.status }}</span></td>
+                                <td>{{ row.order.payment_method }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="text-center text-muted py-4">No transactions found for the selected period.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

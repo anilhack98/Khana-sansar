@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Order #{{ order.order_number }} — Khana Sansar{% endblock %}
+{% block content %}
+<div class="container py-4">
+    {% include 'includes/cover.html' %}
+    <div class="row g-4">
+        <div class="col-lg-3">{% include 'includes/customer_sidebar.html' %}</div>
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Order #{{ order.order_number }}</h5>
+                    <span class="badge bg-secondary fs-6">{{ order.status }}</span>
+                </div>
+                <p class="small text-muted mb-3">
+                    Placed on {{ order.created_at|date:"d M Y, H:i" }} &middot; Payment: {{ order.payment_method }}
+                    {% if order.payment %}({{ order.payment.status }}){% endif %}
+                </p>
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr><th>Item</th><th>Restaurant</th><th class="text-center">Qty</th><th class="text-end">Amount</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in ordered_food %}
+                        <tr>
+                            <td class="fw-semibold">{{ item.fooditem.food_title }}</td>
+                            <td class="small text-muted">{{ item.fooditem.vendor.vendor_name }}</td>
+                            <td class="text-center">{{ item.quantity }}</td>
+                            <td class="text-end">Rs. {{ item.amount }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="ms-auto" style="max-width: 300px;">
+                    <div class="d-flex justify-content-between mb-1"><span>Subtotal</span><span>Rs. {{ subtotal }}</span></div>
+                    {% for tax_type, pct_map in tax_data.items %}
+                        {% for pct, amt in pct_map.items %}
+                        <div class="d-flex justify-content-between mb-1 small text-muted">
+                            <span>{{ tax_type }} ({{ pct }}%)</span><span>Rs. {{ amt }}</span>
+                        </div>
+                        {% endfor %}
+                    {% endfor %}
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold fs-5"><span>Total</span><span>Rs. {{ order.total }}</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
