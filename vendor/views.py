@@ -22,16 +22,19 @@ from .models import DAYS, OpeningHour, Vendor
 
 
 def get_vendor(request):
+    """Get the restaurant owned by the logged-in vendor."""
     return get_object_or_404(Vendor, user=request.user)
 
 
 @login_required(login_url='login')
 @user_passes_test(check_role_vendor)
 def vendor_profile(request):
+    """Let the vendor view and update their restaurant and profile details."""
     profile = get_object_or_404(UserProfile, user=request.user)
     vendor = get_vendor(request)
 
     if request.method == 'POST':
+        # Bind both forms with text data and uploaded images
         profile_form = UserProfileForm(request.POST, request.FILES, instance=profile)
         vendor_form = VendorForm(request.POST, request.FILES, instance=vendor)
         if profile_form.is_valid() and vendor_form.is_valid():
@@ -40,6 +43,7 @@ def vendor_profile(request):
             messages.success(request, 'Restaurant profile updated successfully.')
             return redirect('vendorprofile')
     else:
+        # Show the forms pre-filled with the saved data
         profile_form = UserProfileForm(instance=profile)
         vendor_form = VendorForm(instance=vendor)
 
@@ -58,6 +62,7 @@ def vendor_profile(request):
 @login_required(login_url='login')
 @user_passes_test(check_role_vendor)
 def menu_builder(request):
+    """Show all menu categories belonging to this restaurant."""
     vendor = get_vendor(request)
     categories = Category.objects.filter(vendor=vendor).order_by('created_at')
     return render(request, 'vendor/menu_builder.html', {'categories': categories})
@@ -66,7 +71,9 @@ def menu_builder(request):
 @login_required(login_url='login')
 @user_passes_test(check_role_vendor)
 def fooditems_by_category(request, pk):
+    """Show all food items inside one of this restaurant's categories."""
     vendor = get_vendor(request)
+    # Check vendor=vendor so a vendor cannot view another restaurant's category
     category = get_object_or_404(Category, pk=pk, vendor=vendor)
     fooditems = FoodItem.objects.filter(vendor=vendor, category=category)
     return render(
@@ -79,12 +86,14 @@ def fooditems_by_category(request, pk):
 @login_required(login_url='login')
 @user_passes_test(check_role_vendor)
 def add_category(request):
+    """Add a new food category for this restaurant."""
     vendor = get_vendor(request)
     if request.method == 'POST':
         form = CategoryForm(request.POST)
         if form.is_valid():
             category = form.save(commit=False)
             category.vendor = vendor
+            # Add vendor ID to the slug so two restaurants can share the same category name
             category.slug = f'{slugify(category.category_name)}-{vendor.id}'
             try:
                 category.save()
@@ -100,6 +109,7 @@ def add_category(request):
 @login_required(login_url='login')
 @user_passes_test(check_role_vendor)
 def edit_category(request, pk):
+    """Edit one of this restaurant's existing categories."""
     vendor = get_vendor(request)
     category = get_object_or_404(Category, pk=pk, vendor=vendor)
     if request.method == 'POST':
@@ -119,10 +129,12 @@ def edit_category(request, pk):
     return render(request, 'vendor/edit_category.html', {'form': form, 'category': category})
 
 
+# Only allow POST so a category cannot be deleted just by opening a link
 @login_required(login_url='login')
 @user_passes_test(check_role_vendor)
 @require_POST
 def delete_category(request, pk):
+    """Delete one of this restaurant's categories."""
     vendor = get_vendor(request)
     category = get_object_or_404(Category, pk=pk, vendor=vendor)
     category.delete()
@@ -133,13 +145,16 @@ def delete_category(request, pk):
 @login_required(login_url='login')
 @user_passes_test(check_role_vendor)
 def add_food(request):
+    """Add a new food item under one of this restaurant's categories."""
     vendor = get_vendor(request)
     if request.method == 'POST':
         form = FoodItemForm(request.POST, request.FILES)
+        # Only allow picking categories owned by this restaurant
         form.fields['category'].queryset = Category.objects.filter(vendor=vendor)
         if form.is_valid():
             food = form.save(commit=False)
             food.vendor = vendor
+            # Add vendor ID to the slug so two restaurants can sell the same dish name
             food.slug = f'{slugify(food.food_title)}-{vendor.id}'
             try:
                 food.save()
@@ -156,6 +171,7 @@ def add_food(request):
 @login_required(login_url='login')
 @user_passes_test(check_role_vendor)
 def edit_food(request, pk):
+    """Edit one of this restaurant's existing food items."""
     vendor = get_vendor(request)
     food = get_object_or_404(FoodItem, pk=pk, vendor=vendor)
     if request.method == 'POST':
@@ -177,10 +193,12 @@ def edit_food(request, pk):
     return render(request, 'vendor/edit_food.html', {'form': form, 'food': food})
 
 
+# Only allow POST so food cannot be deleted just by opening a link
 @login_required(login_url='login')
 @user_passes_test(check_role_vendor)
 @require_POST
 def delete_food(request, pk):
+    """Delete one of this restaurant's food items."""
     vendor = get_vendor(request)
     food = get_object_or_404(FoodItem, pk=pk, vendor=vendor)
     category_id = food.category_id
@@ -192,6 +210,7 @@ def delete_food(request, pk):
 @login_required(login_url='login')
 @user_passes_test(check_role_vendor)
 def opening_hours(request):
+    """Show the restaurant's opening hours page and the form to add a slot."""
     vendor = get_vendor(request)
     hours = OpeningHour.objects.filter(vendor=vendor)
     form = OpeningHourForm()
@@ -202,17 +221,20 @@ def opening_hours(request):
 @user_passes_test(check_role_vendor)
 @require_POST
 def add_opening_hours(request):
+    """Save a new opening hour slot sent from the page without reloading."""
     vendor = get_vendor(request)
     day = request.POST.get('day', '').strip()
     from_hour = request.POST.get('from_hour', '').strip()
     to_hour = request.POST.get('to_hour', '').strip()
     is_closed = request.POST.get('is_closed', '').lower() in ('true', '1', 'on', 'yes')
 
+    # Check required fields before saving
     if not day:
         return JsonResponse({'status': 'failed', 'message': 'Please select a day.'}, status=400)
     if not is_closed and (not from_hour or not to_hour):
         return JsonResponse({'status': 'failed', 'message': 'Please provide opening and closing times.'}, status=400)
 
+    # Clear times if the restaurant is marked closed for that day
     if is_closed:
         from_hour = ''
         to_hour = ''
@@ -230,6 +252,7 @@ def add_opening_hours(request):
     except ValueError:
         return JsonResponse({'status': 'failed', 'message': 'Invalid day value.'}, status=400)
 
+    # Send the saved day name and times back to show immediately in the table
     day_display = dict(DAYS).get(hour.day, str(hour.day))
     return JsonResponse({
         'status': 'success',
@@ -245,6 +268,7 @@ def add_opening_hours(request):
 @user_passes_test(check_role_vendor)
 @require_POST
 def remove_opening_hours(request, pk):
+    """Remove an opening hour slot belonging to this restaurant."""
     vendor = get_vendor(request)
     hour = get_object_or_404(OpeningHour, id=pk, vendor=vendor)
     hour.delete()
@@ -254,8 +278,10 @@ def remove_opening_hours(request, pk):
 @login_required(login_url='login')
 @user_passes_test(check_role_vendor)
 def my_orders(request):
+    """Show all confirmed orders that include food from this restaurant."""
     vendor = get_vendor(request)
     orders_qs = Order.objects.filter(vendors=vendor, is_ordered=True).order_by('-created_at').distinct()
+    # Pair each order with only this restaurant's money total
     orders_data = [
         {'order': order, 'vendor_total': order.get_total_by_vendor(vendor)['grand_total']}
         for order in orders_qs
@@ -266,9 +292,11 @@ def my_orders(request):
 @login_required(login_url='login')
 @user_passes_test(check_role_vendor)
 def order_detail(request, order_number):
+    """Show one order's items for this restaurant and let the vendor update status."""
     vendor = get_vendor(request)
     order = get_object_or_404(Order, order_number=order_number, vendors=vendor, is_ordered=True)
 
+    # Save the new order status when the vendor submits the dropdown form
     if request.method == 'POST':
         new_status = request.POST.get('status')
         valid_statuses = {choice[0] for choice in Order.STATUS}
@@ -278,6 +306,7 @@ def order_detail(request, order_number):
             messages.success(request, f'Order status updated to {new_status}.')
             return redirect('vendor_order_detail', order_number=order.order_number)
 
+    # Show only the food items from this restaurant in the order
     ordered_food = OrderedFood.objects.select_related('fooditem').filter(
         order=order,
         fooditem__vendor=vendor,
@@ -300,18 +329,22 @@ def order_detail(request, order_number):
 @login_required(login_url='login')
 @user_passes_test(check_role_vendor)
 def earnings(request):
+    """Show total, monthly, and last-7-days earnings for this restaurant."""
     vendor = get_vendor(request)
     orders = Order.objects.filter(vendors=vendor, is_ordered=True).order_by('-created_at').distinct()
     now = timezone.localtime()
 
+    # Add up all-time earnings
     total_earnings = sum((o.get_total_by_vendor(vendor)['grand_total'] for o in orders), Decimal('0.00'))
 
+    # Add up earnings for the current year and month only
     current_month_orders = orders.filter(created_at__year=now.year, created_at__month=now.month)
     current_month_earnings = sum(
         (o.get_total_by_vendor(vendor)['grand_total'] for o in current_month_orders),
         Decimal('0.00'),
     )
 
+    # Add up earnings for each of the last 7 days
     daily_earnings = []
     for i in range(7):
         target_day = now.date() - timedelta(days=i)
@@ -319,6 +352,7 @@ def earnings(request):
         day_total = sum((o.get_total_by_vendor(vendor)['grand_total'] for o in day_orders), Decimal('0.00'))
         daily_earnings.append({'date': target_day.strftime('%Y-%m-%d'), 'amount': day_total})
 
+    # Build a month-by-month summary for the current year
     monthly_earnings = []
     for month in range(1, 13):
         month_orders = orders.filter(created_at__year=now.year, created_at__month=month)
@@ -358,9 +392,11 @@ def earnings(request):
 @login_required(login_url='login')
 @user_passes_test(check_role_vendor)
 def statement(request):
+    """Show a date-filtered order statement and let the vendor download it as CSV."""
     vendor = get_vendor(request)
     orders = Order.objects.filter(vendors=vendor, is_ordered=True).order_by('-created_at').distinct()
 
+    # Filter orders if the user picked a start date or end date
     start_date = request.GET.get('start_date', '').strip()
     end_date = request.GET.get('end_date', '').strip()
     if start_date:
@@ -368,6 +404,7 @@ def statement(request):
     if end_date:
         orders = orders.filter(created_at__date__lte=end_date)
 
+    # If user clicked the CSV button, send a downloadable spreadsheet file
     if request.GET.get('export') == 'csv':
         response = HttpResponse(content_type='text/csv')
         filename = f"vendor_statement_{timezone.localdate().isoformat()}.csv"
@@ -385,6 +422,7 @@ def statement(request):
             ])
         return response
 
+    # Count total earnings, pending order amount, and completed orders
     total_earnings = Decimal('0.00')
     pending_payments = Decimal('0.00')
     completed_orders_count = 0
